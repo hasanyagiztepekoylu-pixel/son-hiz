@@ -1,0 +1,56 @@
+name: Son Hiz Sayfasini Yayinla
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  yayinla:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Pages ayarlari
+        uses: actions/configure-pages@v5
+      - name: Dosyalari indir
+        run: |
+          set -euo pipefail
+          BASE="https://son-h-z-turkce-yar-s-oyunu-74396k.freebuff.site"
+          mkdir -p _site/lib/addons/loaders _site/lib/addons/utils _site/modeller
+          curl -fsSL "$BASE/" -o _site/index.html
+          for f in oyun.js \
+            lib/three.module.js \
+            lib/addons/loaders/GLTFLoader.js \
+            lib/addons/utils/BufferGeometryUtils.js \
+            modeller/agac.glb \
+            modeller/arac_hatch.glb \
+            modeller/arac_kamyon.glb \
+            modeller/arac_kamyon_mavi.glb \
+            modeller/arac_kamyonet.glb \
+            modeller/arac_sedan.glb \
+            modeller/arac_spor.glb \
+            modeller/arac_suv.glb \
+            modeller/daglar.glb \
+            modeller/tabela.glb ; do
+            curl -fsSL "$BASE/$f" -o "_site/$f"
+          done
+          touch _site/.nojekyll
+          ls -lR _site | head -40
+      - name: Sayfa paketini yukle
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: GitHub Pages'e yayinla
+        id: deployment
+        uses: actions/deploy-pages@v4
